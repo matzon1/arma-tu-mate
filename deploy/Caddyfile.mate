@@ -1,7 +1,7 @@
 # Site block for the server's live Caddyfile (~/caddy/Caddyfile).
 # It goes below the global options block, next to the other sites.
 
-mate.matiassauan.com {
+matecito.matiassauan.com {
     encode gzip
     reverse_proxy mate:3000
 }

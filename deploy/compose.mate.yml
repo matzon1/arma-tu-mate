@@ -6,7 +6,7 @@ services:
       # Next to the compose project: ~/arma-tu-mate, seen from ~/FitManager.
       context: ../arma-tu-mate
       args:
-        SITE_URL: ${MATE_SITE_URL:-https://mate.matiassauan.com}
+        SITE_URL: ${MATE_SITE_URL:-https://matecito.matiassauan.com}
     environment:
       # Optional. Without them, invitations by email stay off and the rest works the same.
       SMTP_URL: ${MATE_SMTP_URL:-}

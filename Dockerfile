@@ -6,14 +6,14 @@ COPY package.json package-lock.json .npmrc ./
 RUN npm ci
 COPY . .
 # The pages are built ahead of time and carry the public address in their link previews.
-ARG SITE_URL=https://mate.matiassauan.com
+ARG SITE_URL=https://matecito.matiassauan.com
 ENV SITE_URL=$SITE_URL
 RUN npm run build
 
 # 2. The final image: only what is needed to run
 FROM node:24-alpine
 WORKDIR /app
-ARG SITE_URL=https://mate.matiassauan.com
+ARG SITE_URL=https://matecito.matiassauan.com
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     HOSTNAME=0.0.0.0 \

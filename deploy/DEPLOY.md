@@ -12,7 +12,7 @@ Browser ──HTTPS──► Caddy (automatic certificate)
                               └── SQLite in the volume `mate-data`
 ```
 
-The address is `mate.matiassauan.com`. To use another one, change it in
+The address is `matecito.matiassauan.com`. To use another one, change it in
 `Caddyfile.mate` and set `MATE_SITE_URL` (see [Settings](#settings)).
 
 ## On the server
@@ -27,7 +27,7 @@ The address is `mate.matiassauan.com`. To use another one, change it in
 
 ## First time
 
-1. **DNS.** At Cloudflare, add an A record for `mate` with the server's IP, set
+1. **DNS.** At Cloudflare, add an A record for `matecito` with the server's IP, set
    to **DNS only** (grey cloud).
 
 2. **Code.** While the repository is private, the server needs a read-only key:
@@ -85,7 +85,7 @@ All of them are optional and go in `~/FitManager/.env`.
 
 | Variable | What it is |
 |---|---|
-| `MATE_SITE_URL` | Public address, `https://mate.matiassauan.com` by default. It is used at build time, so build again after changing it. |
+| `MATE_SITE_URL` | Public address, `https://matecito.matiassauan.com` by default. It is used at build time, so build again after changing it. |
 | `MATE_SMTP_URL` | Mail account that sends the codes and invitations: `smtps://user:password@server:465` |
 | `MATE_MAIL_FROM` | Sender: `Armá tu mate <mate@example.com>` |
 
