@@ -5,7 +5,8 @@ import { Overlay } from "@/components/ui";
 import type { Mate, Yerba } from "@/domain/catalog";
 import type { Phase } from "@/domain/session";
 import { ShareButton } from "@/features/compartir/ShareButton";
-import { ShareInvite, useIsAsking } from "@/features/compartir/ShareInvite";
+import { ShareNotice } from "@/features/compartir/ShareNotice";
+import { useNotice } from "@/features/compartir/sharing";
 import { isSettled } from "@/game/stopper";
 import { useGame } from "@/game/store";
 import { useRoutes, useTexts } from "@/i18n/client";
@@ -59,7 +60,7 @@ function StepCard({ phase }: { phase: Phase }) {
   const hasFailed = useGame((s) => s.session.failure !== null);
   // Se comparte lo que ya se probó: recién después del primer mate.
   const hasDrunk = useGame((s) => s.session.matesDrunk > 0);
-  const isAsking = useIsAsking();
+  const notice = useNotice();
   const heading = useRef<HTMLHeadingElement>(null);
   const focusHeading = () => heading.current?.focus({ preventScroll: true });
 
@@ -71,10 +72,10 @@ function StepCard({ phase }: { phase: Phase }) {
   }, [step]);
 
   const Panel = hasFailed ? FailurePanel : PANELS[phase];
-  const canShare = phase === "cebar" && !hasFailed && hasDrunk && !isAsking;
+  const canShare = phase === "cebar" && !hasFailed && hasDrunk && !notice.isOpen;
   return (
     <div className="relative mx-auto w-full max-w-xl">
-      {isAsking && <ShareInvite onClose={focusHeading} />}
+      {notice.isOpen && <ShareNotice onClose={focusHeading} />}
       <section className="rounded-2xl bg-noche/70 p-3 sm:p-4 short:p-3">
         <div
           className={`flex items-center justify-between gap-3 ${hasFailed ? "mb-1" : "mb-3 short:mb-1.5"}`}

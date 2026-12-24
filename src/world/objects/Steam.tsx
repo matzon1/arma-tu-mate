@@ -5,6 +5,7 @@ import { useMemo, useRef } from "react";
 import { DoubleSide, MathUtils, ShaderMaterial, Vector3, type Mesh } from "three";
 import { FULL_FLOW } from "@/game/flow";
 import { useGame } from "@/game/store";
+import { isAtTable } from "@/game/types";
 import { anchors } from "../layout";
 
 /** Hilos de vapor: ruido que sube y se enrosca sobre un plano que mira a la cámara. */
@@ -112,7 +113,7 @@ function Wisp({ at, size, read, seed, tint = VAPOR }: WispProps) {
 }
 
 const game = () => useGame.getState();
-const isHot = () => game().station === "mesa" && game().session.preparation === "cebado";
+const isHot = () => isAtTable(game().station) && game().session.preparation === "cebado";
 /**
  * 0 con el agua tibia, 1 a 90 °C. No sube parejo: a 50 °C es un hilito que apenas se ve,
  * y lo más fuerte llega en los últimos grados.

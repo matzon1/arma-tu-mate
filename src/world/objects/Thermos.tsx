@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { MathUtils, Vector3, type Group } from "three";
 import { useGame } from "@/game/store";
 import { stopperPose } from "@/game/stopper";
+import { isAtTable } from "@/game/types";
 import { anchors, BACKSTAGE, TABLE_Y, WORK } from "../layout";
 import { HitArea } from "./HitArea";
 import { TableShadow } from "./TableShadow";
@@ -32,7 +33,7 @@ export function Thermos() {
   const cup = useRef<Group>(null);
   const plug = useRef<Group>(null);
   const isOnTable = useGame((s) => s.station === "mesa");
-  const isUsed = useGame((s) => s.session.preparation === "cebado" || s.station !== "mesa");
+  const isUsed = useGame((s) => s.session.preparation === "cebado" || !isAtTable(s.station));
   const canPour = useGame((s) => s.session.phase === "cebar" && s.session.reservoir > 0);
   const grab = useGrab(isOnTable && canPour ? "cebar" : null);
   const silhouette = useSilhouette("termo", [root], isOnTable && canPour, "grab");
@@ -53,7 +54,7 @@ export function Thermos() {
       const y = TABLE_Y + 0.165 - (SPOUT.x * sin + SPOUT.y * cos);
       easeTo(root.current, [x, y, mateSurface.z], [0, 0, angle], 6.5, step);
     } else {
-      easeTo(root.current, station === "mesa" ? WORK.thermos : BACKSTAGE.thermos, [0, 0, 0], 6, step);
+      easeTo(root.current, isAtTable(station) ? WORK.thermos : BACKSTAGE.thermos, [0, 0, 0], 6, step);
     }
 
     // El tapón: gira en la rosca, sale derecho para arriba y recién después va a la mesa.
@@ -68,11 +69,11 @@ export function Thermos() {
     );
     tapon.rotation.set(0, turn + away * 0.5, Math.sin(away * Math.PI) * 0.3);
     plug.current?.position.set(tapon.position.x, tapon.position.y - STOPPER_REST.y, tapon.position.z);
-    const isReady = station === "mesa" && session.phase === "cebar";
+    const isReady = isAtTable(station) && session.phase === "cebar";
     pico.rotation.z = MathUtils.damp(pico.rotation.z, isReady ? SPOUT_UP : 0, 8, step);
 
     // La taza tapa el termo hasta que se empieza a matear.
-    easeTo(cup.current, station === "mesa" ? WORK.cup : [bx, by + CUP_ON_TOP_Y, bz], [0, 0, 0], 5, step);
+    easeTo(cup.current, isAtTable(station) ? WORK.cup : [bx, by + CUP_ON_TOP_Y, bz], [0, 0, 0], 5, step);
 
     root.current.updateMatrixWorld();
     anchors.thermosSpout.copy(SPOUT).applyMatrix4(root.current.matrixWorld);

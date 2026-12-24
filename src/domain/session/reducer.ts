@@ -53,6 +53,27 @@ export function createSession(preparation: Preparation): Session {
 }
 
 /**
+ * Un mate recién cebado, para mostrarlo. La pava figura sin prender: quien quiera probar lo
+ * mismo empieza de cero.
+ */
+export function servedSession(
+  preparation: Preparation,
+  { temperature, shape, liquid }: Pick<Session, "temperature" | "shape" | "liquid">,
+): Session {
+  const fresh = createSession(preparation);
+  return {
+    ...fresh,
+    phase: "cebar",
+    temperature,
+    waterTemperature: temperature ?? fresh.waterTemperature,
+    yerba: 1,
+    shape: shape ?? fresh.shape,
+    liquid,
+    reservoir: RESERVOIR_CAPACITY[preparation] - liquid,
+  };
+}
+
+/**
  * Otra yerba u otro mate con la misma agua: si ya se calentó, no hay que volver a la pava.
  * Sigue por donde iba el termo: a medio llenar, o lleno y a echar yerba.
  */

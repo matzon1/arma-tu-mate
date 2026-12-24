@@ -2,12 +2,14 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LANG_COOKIE, LOCALE, otherLang, type Lang } from "@/i18n";
+import { LANG_COOKIE, LANGS, LOCALE, otherLang, type Lang } from "@/i18n";
 import { useLang } from "@/i18n/client";
-import { buttonStyles } from "./buttonStyles";
 
 /** Cada idioma, con el nombre que le dan quienes lo hablan. */
 const NAMES: Record<Lang, string> = { es: "Español", en: "English" };
+/** En el orden en que se leen: EN/ES. */
+const CODES = [...LANGS].sort();
+const LABEL = CODES.join("/").toUpperCase();
 const YEAR = 60 * 60 * 24 * 365;
 
 /** Se recuerda para la próxima vez que alguien entre sin idioma en la dirección. */
@@ -18,14 +20,16 @@ function remember(lang: Lang) {
 /** La misma pantalla en el otro idioma. */
 export function LangSwitch() {
   const router = useRouter();
-  const other = otherLang(useLang());
+  const lang = useLang();
+  const other = otherLang(lang);
   const path = `/${[other, ...usePathname().split("/").slice(2)].join("/")}`;
   return (
     <Link
       href={path}
-      lang={LOCALE[other]}
       hrefLang={LOCALE[other]}
-      className={buttonStyles("quiet")}
+      title={NAMES[other]}
+      aria-label={`${LABEL}, ${NAMES[other]}`}
+      className="relative rounded-lg bg-noche/45 px-2.5 py-1.5 text-sm leading-none text-crema before:absolute before:-inset-2 hover:bg-noche/70"
       onClick={(event) => {
         remember(other);
         // Con Ctrl se abre en otra pestaña, como cualquier enlace.
@@ -34,7 +38,12 @@ export function LangSwitch() {
         router.replace(path + window.location.search);
       }}
     >
-      {NAMES[other]}
+      {CODES.map((code, i) => (
+        <span key={code}>
+          {i > 0 && <span className="opacity-60">/</span>}
+          <span className={code === lang ? "font-bold" : "opacity-75"}>{code.toUpperCase()}</span>
+        </span>
+      ))}
     </Link>
   );
 }

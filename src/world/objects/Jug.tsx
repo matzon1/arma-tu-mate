@@ -9,6 +9,7 @@ import {
 } from "three";
 import { reservoirRatio } from "@/domain/session";
 import { useGame } from "@/game/store";
+import { isAtTable } from "@/game/types";
 import { useRoutes } from "@/i18n/client";
 import { createTiltedFill } from "../geometry/tiltedFill";
 import type { ProfilePoint } from "../geometry/vessels";
@@ -51,9 +52,9 @@ export function Jug() {
   const root = useRef<Group>(null);
   const glassOnShelf = useRef<Group>(null);
   const floating = useRef<Group>(null);
-  const isInUse = useGame((s) => s.station === "mesa" && s.yerbaId === "terere-paraguayo");
+  const isInUse = useGame((s) => isAtTable(s.station) && s.yerbaId === "terere-paraguayo");
   const isOnShelf = useGame((s) => s.station === "yerbas" || s.station === "yerba");
-  const canPour = useGame((s) => s.session.reservoir > 0);
+  const canPour = useGame((s) => s.station === "mesa" && s.session.reservoir > 0);
   const grab = useGrab(isInUse && canPour ? "cebar" : null);
 
   const glass = useGlass();

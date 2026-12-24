@@ -3,9 +3,10 @@
 import type { ThreeEvent } from "@react-three/fiber";
 import { useRouter } from "next/navigation";
 import { findYerba, type MateId } from "@/domain/catalog";
+import { canDrink } from "@/domain/session";
 import { frothOf } from "@/game/froth";
 import { useGame } from "@/game/store";
-import type { Subject } from "@/game/types";
+import { isAtTable, type Subject } from "@/game/types";
 import { useRoutes } from "@/i18n/client";
 import { MATE_DISPLAY } from "../layout";
 import { strawTrace } from "../strawPose";
@@ -50,10 +51,10 @@ export function Mate({ id }: { id: MateId }) {
   const routes = useRoutes();
   const { body, tilt, seat, straw, strawShade, moving } = useMateMotion(id);
 
-  const isOnTable = useGame((s) => s.station === "mesa");
+  const isOnTable = useGame((s) => isAtTable(s.station));
   const isChosen = useGame((s) => s.mateId === id);
   const isFocused = useGame((s) => s.station === "mate") && isChosen;
-  const canSip = useGame((s) => s.session.phase === "cebar" && s.session.liquid > 0);
+  const canSip = useGame((s) => s.station === "mesa" && canDrink(s.session));
   const isTerere = useGame((s) => s.session.preparation === "terere");
   const cut = useGame((s) => (isChosen && findYerba(s.yerbaId ?? "")?.cut) || "gruesa");
   const isWorking = isOnTable && isChosen;
@@ -64,7 +65,7 @@ export function Mate({ id }: { id: MateId }) {
     const state = useGame.getState();
     const { session, station, held, flow } = state;
     // Mientras se elige, el mate está vacío: la yerba se ve recién en la mesa.
-    if (station !== "mesa") return id === "terere" ? READY : EMPTY;
+    if (!isAtTable(station)) return id === "terere" ? READY : EMPTY;
     const isFalling = held?.action === "echarYerba" && flow > 0;
     const { x, z, dig, mound, molding } = strawTrace(moving.current, id);
     return {

@@ -9,6 +9,7 @@ import { sipAt } from "@/game/sip";
 import { useGame } from "@/game/store";
 import { isStrawIn, moveStraw, STRAW_OUT, strawFor, strawStage, type Straw } from "@/game/straw";
 import { turntables } from "@/game/turntable";
+import { isAtTable } from "@/game/types";
 import { STRAW_STAGE } from "../camera/shots";
 import { VESSELS } from "../geometry/vessels";
 import { anchors, MATE_DISPLAY, TABLE_Y, WORK } from "../layout";
@@ -46,7 +47,7 @@ function goToMouth(camera: Camera, isPhone: boolean) {
 function goToPlace(id: MateId) {
   const { station, mateId, subject } = useGame.getState();
   const isChosen = mateId === id;
-  goal.set(...(station === "mesa" && isChosen ? WORK.mate : MATE_DISPLAY[id]));
+  goal.set(...(isAtTable(station) && isChosen ? WORK.mate : MATE_DISPLAY[id]));
   if (station !== "mate" || !mateId) return;
   if (!isChosen) goal.x += Math.sign(goal.x - MATE_DISPLAY[mateId][0]) * ASIDE;
   else if (subject === "bombilla") {
@@ -77,7 +78,7 @@ export function useMateMotion(id: MateId) {
     if (!straw.current || !strawShade.current) return;
     const step = Math.min(delta, 0.1);
     const { held, session, station, mateId, aim, subject, straw: chosenStraw } = useGame.getState();
-    const isWorking = station === "mesa" && mateId === id;
+    const isWorking = isAtTable(station) && mateId === id;
     const isFocused = station === "mate" && mateId === id;
     const isSipping = isWorking && held?.action === "tomar";
     const isSucking = isSipping && sipAt(held.elapsed - REACH_SECONDS).isSucking;

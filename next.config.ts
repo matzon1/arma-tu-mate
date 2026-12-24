@@ -41,8 +41,6 @@ const nextConfig: NextConfig = {
   // Deja en `.next/standalone` un servidor con lo justo para correr. Es lo que va a la imagen de Docker.
   output: "standalone",
   outputFileTracingRoot: path.resolve(__dirname),
-  // La base de desarrollo no viaja con el servidor.
-  outputFileTracingExcludes: { "/**": ["./datos/**"] },
   poweredByHeader: false,
   async headers() {
     return [

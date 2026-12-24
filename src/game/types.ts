@@ -1,7 +1,12 @@
 import type { MateId, YerbaId } from "@/domain/catalog";
 
-/** Dónde está parada la cámara: en singular, mirando uno solo de cerca. */
-export type Station = "mates" | "mate" | "yerbas" | "yerba" | "mesa";
+/**
+ * Dónde está parada la cámara: en singular, mirando uno solo de cerca. En `mesa` se juega;
+ * en `invitacion` la mesa ya está servida, con lo que eligió un amigo, y solo se mira.
+ */
+export type Station = "mates" | "mate" | "yerbas" | "yerba" | "mesa" | "invitacion";
+/** El mate elegido está en su lugar de trabajo, con el termo y la yerba al lado. */
+export const isAtTable = (station: Station) => station === "mesa" || station === "invitacion";
 
 /** Qué se gira cuando se mira un mate de cerca. */
 export type Subject = "mate" | "bombilla";

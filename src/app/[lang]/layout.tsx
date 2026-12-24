@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
-import { AudioControls } from "@/components/ui";
-import { AccountDialog } from "@/features/cuenta/AccountDialog";
+import { CornerControls } from "@/components/ui";
 import { LANGS, LOCALE } from "@/i18n";
 import { LangProvider } from "@/i18n/client";
 import { getI18n, getLang } from "@/i18n/server";
@@ -43,8 +42,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
         <LangProvider lang={lang}>
           <WorldStage />
           {children}
-          <AudioControls />
-          <AccountDialog />
+          <CornerControls />
         </LangProvider>
       </body>
     </html>

@@ -3,7 +3,7 @@ import type { Phase } from "@/domain/session";
 import { isIdealPour } from "@/game/froth";
 import { isSettled } from "@/game/stopper";
 import type { useGame } from "@/game/store";
-import type { Subject } from "@/game/types";
+import { isAtTable, type Subject } from "@/game/types";
 import { MOLD, strawStage } from "@/game/straw";
 import { stageHeight } from "../strawPose";
 import { STRAWS } from "../straws";
@@ -56,6 +56,9 @@ const LEANING: Shot = { target: [mateX - 0.012, TABLE_Y + 0.115, mateZ], azimuth
 /** Bien de cerca, para ver entrar la bombilla y cómo empuja. */
 const LEVERING: Shot = { target: [mateX + 0.008, TABLE_Y + 0.108, mateZ], azimuth: 8, elevation: 47, fit: [0.06, 0.068] };
 
+/** El mate que armó un amigo, con su yerba al lado. */
+const INVITATION: Shot = { target: [mateX - 0.055, TABLE_Y + 0.1, mateZ - 0.02], azimuth: 9, elevation: 36, fit: [0.165, 0.13], panel: "card" };
+
 /** Asomado al mate recién cebado, para ver la espumita. */
 const FROTH: Shot = { target: [mateX + 0.012, TABLE_Y + 0.105, mateZ], azimuth: 12, elevation: 56, fit: [0.056, 0.05], panel: "card" };
 
@@ -98,8 +101,9 @@ export function shotFor(view: View): Shot {
   if (station === "mate" && mateId) return mateShot(mateId, subject);
   if (station === "yerba" && yerbaId) return yerbaShot(yerbaId);
   if (station === "yerbas") return SHELF[countryId === "paraguay" ? "uruguay" : countryId];
-  if (station !== "mesa") return HOME;
+  if (!isAtTable(station)) return HOME;
   if (session.preparation === "terere") return TERERE_TABLE;
+  if (station === "invitacion") return INVITATION;
   // No se va del termo hasta que el tapón queda enroscado.
   if (!isSettled(stopper)) return STOPPER;
   if (isIdealPour(view)) return FROTH;

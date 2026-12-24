@@ -49,6 +49,12 @@ export const secondsOf = (move: StrawMove) =>
 export const STRAW_OUT: Straw = { move: "afuera", elapsed: Infinity };
 export const isStrawIn = ({ move, elapsed }: Straw) => move !== "afuera" && elapsed >= secondsOf(move);
 
+/** Ya clavada, como queda después de armar la yerba así. */
+export const settledStraw = (shape: "montanita" | "plana"): Straw => ({
+  move: shape === "montanita" ? "montanita" : "directo",
+  elapsed: Infinity,
+});
+
 export function moveStraw(straw: Straw, seconds: number): Straw {
   const elapsed = straw.elapsed + seconds;
   return { ...straw, elapsed: elapsed >= secondsOf(straw.move) ? Infinity : elapsed };
@@ -99,7 +105,7 @@ export function strawFor(straw: Straw, shape: "montanita" | "plana" | null): Str
   if (shape === "montanita")
     return straw.move === "montanita" ? straw : { move: "montanita", elapsed: LEAVE_FIRST * (1 - inside) };
   if (straw.move === "directo") return straw;
-  if (isStrawIn(straw)) return { move: "directo", elapsed: Infinity };
+  if (isStrawIn(straw)) return settledStraw("plana");
   // Sigue desde donde estaba, por el aire o entrando.
   const { approach, plunge } = strawStage(straw);
   const [from, to] = plunge > 0 ? SCRIPTS.directo.plunge : SCRIPTS.directo.approach;

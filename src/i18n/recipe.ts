@@ -2,7 +2,7 @@ import { findPairing } from "@/domain/catalog";
 import type { Recipe } from "@/domain/recipe";
 import type { Texts } from ".";
 
-/** La elección en una línea, para la invitación y para el mail. */
+/** La elección en una línea, para la vista previa del enlace. */
 export function recipeInWords(t: Texts, { mateId, yerbaId, temperature, shape, servingMl }: Recipe): string {
   const { yerba } = findPairing(mateId, yerbaId)!;
   const mate = t.mates[mateId];

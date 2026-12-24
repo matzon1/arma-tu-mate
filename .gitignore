@@ -34,9 +34,6 @@ yarn-error.log*
 .env*
 !.env.example
 
-# base de datos y mails de prueba
-/datos
-
 # vercel
 .vercel
 

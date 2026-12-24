@@ -31,7 +31,8 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  h1 {
+  h1,
+  .titulo {
     font-weight: 750;
     letter-spacing: -0.04em;
     text-wrap: balance;
@@ -92,6 +93,11 @@
   /* Y si justo atrás queda algo claro, el paquete o el plato, una sombra suave lo despega. */
   .sobre-escena {
     text-shadow: 0 0 0.5rem rgb(29 18 12 / 0.75), 0 1px 0.2rem rgb(29 18 12 / 0.7);
+  }
+
+  /* Mientras carga la cocina, los controles no se ven ni se pueden enfocar. */
+  body:has(> [data-cargando]) > .interfaz {
+    visibility: hidden;
   }
 
   /* El aviso para compartir: sube, y el matecito saluda dos veces. */

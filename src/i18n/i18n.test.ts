@@ -88,9 +88,8 @@ describe("idioma de quien llega", () => {
 });
 
 describe("enlace de una invitación", () => {
-  it("lleva la receta entera, y el nombre solo si lo pusieron", () => {
-    const link = routesFor("en").invitacion(baldo, "Ana Paz");
-    expect(link).toBe("/en/invitacion/argentino/baldo?ml=40&agua=70&forma=montanita&de=Ana+Paz");
+  it("lleva la receta entera", () => {
+    expect(routesFor("en").invitacion(baldo)).toBe("/en/invitacion/argentino/baldo?ml=40&agua=70&forma=montanita");
     expect(routesFor("es").invitacion(terere)).toBe("/es/invitacion/terere/terere-paraguayo?ml=60");
   });
 });

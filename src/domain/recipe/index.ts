@@ -21,7 +21,7 @@ export const maxServingMl = (preparation: Preparation) => VESSEL_ML[preparation]
 
 const SHAPES: readonly YerbaShape[] = ["montanita", "plana"];
 
-/** Lo que llega de afuera (un enlace o un formulario) es texto cualquiera: se queda solo lo válido. */
+/** Lo que llega de afuera en un enlace es texto cualquiera: se queda solo lo válido. */
 export function parsePreset(raw: Record<string, unknown>, preparation: Preparation): Preset | null {
   const servingMl = Number(raw.ml);
   if (!Number.isInteger(servingMl) || servingMl < MIN_SERVING_ML || servingMl > maxServingMl(preparation))
@@ -46,9 +46,3 @@ export function presetFields({ temperature, shape, servingMl }: Preset): Record<
     ...(shape !== null && { forma: shape }),
   };
 }
-
-export const recipeFields = (recipe: Recipe): Record<string, string> => ({
-  mate: recipe.mateId,
-  yerba: recipe.yerbaId,
-  ...presetFields(recipe),
-});

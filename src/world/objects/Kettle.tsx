@@ -6,6 +6,7 @@ import { MathUtils, Vector3, type Group } from "three";
 import { isOut } from "@/game/stopper";
 import { KETTLE_REACH_SECONDS } from "@/game/flow";
 import { useGame } from "@/game/store";
+import { isAtTable } from "@/game/types";
 import { anchors, BACKSTAGE, WORK } from "../layout";
 import { Cord } from "./Cord";
 import { HitArea } from "./HitArea";
@@ -33,7 +34,7 @@ export function Kettle() {
   const pour = useRef(0);
   const lean = useRef(0.4);
   const isOnTable = useGame((s) => s.station === "mesa");
-  const isUsed = useGame((s) => s.session.preparation === "cebado" || s.station !== "mesa");
+  const isUsed = useGame((s) => s.session.preparation === "cebado" || !isAtTable(s.station));
   const phase = useGame((s) => s.session.phase);
   const isHeating = useGame((s) => s.session.kettleStatus === "calentando");
   const parts = useParts("pava", ["base", "jarra", "luz_aro"]);
@@ -47,7 +48,7 @@ export function Kettle() {
     if (!root.current || !base.current || !shake.current) return;
     const step = Math.min(delta, 0.1);
     const { held, session, station, stopper } = useGame.getState();
-    const home = station === "mesa" ? WORK.kettle : BACKSTAGE.kettle;
+    const home = isAtTable(station) ? WORK.kettle : BACKSTAGE.kettle;
     easeTo(base.current, home, [0, 0, 0], 6, step);
 
     // Si el tapón todavía está puesto, la pava espera en su base.

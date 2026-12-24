@@ -5,14 +5,14 @@ import { useMusic } from "@/game/useMusic";
 import { useTexts } from "@/i18n/client";
 import { setMusicEnabled, setSoundEnabled, useMusicEnabled, useSoundEnabled } from "@/lib/audio";
 
-/** Sonido y música, arriba a la derecha. Sin sonido no hay música que apagar. */
+/** Sonido y música. Sin sonido no hay música que apagar. */
 export function AudioControls() {
   const { audio: t } = useTexts();
   const hasSound = useSoundEnabled();
   const hasMusic = useMusicEnabled();
   useMusic();
   return (
-    <div className="fixed top-3 right-3 z-30 flex flex-col gap-2 landscape:flex-row-reverse sm:top-5 sm:right-6">
+    <>
       <Toggle
         label={t.sound}
         title={hasSound ? t.soundOff : t.soundOn}
@@ -39,7 +39,7 @@ export function AudioControls() {
           {!hasMusic && <path d="M4 4l16 16" />}
         </Toggle>
       )}
-    </div>
+    </>
   );
 }
 

@@ -9,7 +9,7 @@ export const site = {
   name: "Armá tu mate",
   description:
     "Elegí el mate y la yerba, calentá el agua, hacé la montañita y cebate unos mates en la cocina de casa.",
-  loading: "Abriendo la cocina",
+  loading: "Cargando…",
   no3d: "No se pudo abrir la cocina en 3D. Activá la aceleración por hardware del navegador y recargá la página.",
   close: "Cerrar",
   newTab: "(se abre en otra pestaña)",

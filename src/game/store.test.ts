@@ -4,6 +4,7 @@ import { SIP_PERIOD, SIP_SECONDS, SIPS } from "./sip";
 import { KETTLE_REACH_SECONDS, MOUTH_REACH, PACK_REACH_SECONDS, REACH_SECONDS, tiltToFlow } from "./flow";
 import { useGame } from "./store";
 import { SCRIPTS } from "./stopper";
+import { isStrawIn } from "./straw";
 import { cuesFor, soundsFor } from "./useSoundscape";
 
 const game = () => useGame.getState();
@@ -156,6 +157,47 @@ describe("termo", () => {
 });
 
 describe("elección compartida", () => {
+  const preset = { temperature: 70, shape: "montanita", servingMl: 35 } as const;
+  const invite = () => game().goTo({ station: "invitacion", mateId: "argentino", yerbaId: "baldo", preset });
+
+  it("el amigo ve el mate ya armado y cebado, con la bombilla puesta", () => {
+    invite();
+    expect(game().session).toMatchObject({ phase: "cebar", yerba: 1, shape: "montanita", temperature: 70 });
+    expect(game().session.liquid * VESSEL_ML.cebado).toBeCloseTo(35);
+    expect(isStrawIn(game().straw)).toBe(true);
+    pass(2);
+    expect(game().held).toBeNull();
+  });
+
+  it("aunque hayan pedido de más, en la invitación no rebalsa", () => {
+    game().goTo({ station: "invitacion", mateId: "argentino", yerbaId: "baldo", preset: { ...preset, servingMl: 100 } });
+    expect(game().session).toMatchObject({ liquid: 1, spilled: 0, failure: null });
+  });
+
+  it("al aceptar, empieza de cero con lo mismo elegido", () => {
+    invite();
+    game().goTo({ station: "mesa", mateId: "argentino", yerbaId: "baldo", preset });
+    expect(game()).toMatchObject({
+      servingMl: 35, straw: { move: "afuera" },
+      session: { phase: "calentar", temperature: 70, yerba: 0, liquid: 0 },
+    });
+  });
+
+  it("si prefiere armar otro, el agua del amigo no cuenta como caliente", () => {
+    invite();
+    game().goTo({ station: "mates" });
+    game().goTo({ station: "mesa", mateId: "camionero", yerbaId: "canarias" });
+    expect(game()).toMatchObject({ preset: null, session: { phase: "calentar", temperature: null, reservoir: 0 } });
+  });
+
+  it("el tereré también llega servido", () => {
+    game().goTo({
+      station: "invitacion", mateId: "terere", yerbaId: "terere-paraguayo",
+      preset: { temperature: null, shape: null, servingMl: 60 },
+    });
+    expect(game().session).toMatchObject({ preparation: "terere", phase: "cebar", liquid: 0.6 });
+  });
+
   it("la mesa arranca con lo que recomendó el amigo", () => {
     game().goTo({
       station: "mesa", mateId: "argentino", yerbaId: "baldo",

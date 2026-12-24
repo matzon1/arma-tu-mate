@@ -1,43 +1,15 @@
 "use client";
 
-import { useDialog } from "@/features/cuenta/dialog";
-import { create } from "zustand";
-import { useGame } from "@/game/store";
 import { useTexts } from "@/i18n/client";
 import { useHasShareMenu } from "@/lib/share";
-import { recipeOnTable } from "./onTable";
-import { useInvitation } from "./useInvitation";
-
-/** Si alguien lo cierra, no vuelve a aparecer en toda la visita. */
-const useMuted = create(() => ({ isMuted: false }));
-
-/**
- * Se pregunta una sola vez por mate, y en el mejor momento: recién terminado el primero.
- * Al cebar de nuevo se va solo.
- */
-export function useIsAsking() {
-  const isMuted = useMuted((s) => s.isMuted);
-  const isJustDrunk = useGame(
-    ({ session, held }) => session.matesDrunk === 1 && session.liquid === 0 && held === null && !session.failure,
-  );
-  return isJustDrunk && !isMuted;
-}
+import { closeNotice, useNotice, useShare } from "./sharing";
 
 /** Avisito sobre la mesa: invita a compartir sin tapar el mate ni frenar el juego. */
-export function ShareInvite({ onClose }: { onClose: () => void }) {
+export function ShareNotice({ onClose }: { onClose: () => void }) {
   const { share: t, site } = useTexts();
   const hasShareMenu = useHasShareMenu();
-  const open = useDialog((s) => s.open);
-  const { send, result, url } = useInvitation();
-
-  const share = () => {
-    const recipe = recipeOnTable();
-    if (recipe) void send(recipe);
-  };
-  const byMail = () => {
-    const recipe = recipeOnTable();
-    if (recipe) open({ kind: "compartir", recipe, byMail: true });
-  };
+  const share = useShare();
+  const { sent } = useNotice();
   return (
     <aside
       aria-label={t.open}
@@ -46,31 +18,22 @@ export function ShareInvite({ onClose }: { onClose: () => void }) {
       <LittleMate />
       <div className="min-w-0 flex-1 pt-0.5">
         <p role="status" className="text-lg leading-tight font-bold short:text-base">
-          {result === "copiado" ? t.copied : result === "a-mano" ? t.byHand : t.ask}
+          {sent ? (sent.isCopied ? t.copied : t.byHand) : t.ask}
         </p>
-        {result === "a-mano" && <p className="mt-1 text-sm leading-snug break-all select-all">{url}</p>}
-        <div className="mt-2 flex gap-2 whitespace-nowrap short:mt-1">
-          <button
-            type="button"
-            onClick={share}
-            className="min-h-11 rounded-xl bg-noche px-3.5 font-bold text-crema transition-colors hover:bg-noche/85"
-          >
-            {hasShareMenu ? t.linkPhone : t.link}
-          </button>
-          <button
-            type="button"
-            onClick={byMail}
-            className="min-h-11 rounded-xl px-3 font-medium underline decoration-noche/40 underline-offset-4 hover:bg-noche/10"
-          >
-            {t.byMail}
-          </button>
-        </div>
+        {sent && !sent.isCopied && <p className="mt-1 text-sm leading-snug break-all select-all">{sent.url}</p>}
+        <button
+          type="button"
+          onClick={share}
+          className="mt-2 min-h-11 rounded-xl bg-noche px-3.5 font-bold text-crema transition-colors hover:bg-noche/85 short:mt-1"
+        >
+          {hasShareMenu ? t.linkPhone : t.link}
+        </button>
       </div>
       <button
         type="button"
         aria-label={site.close}
         onClick={() => {
-          useMuted.setState({ isMuted: true });
+          closeNotice();
           onClose();
         }}
         className="-mt-1 -mr-1 grid size-11 shrink-0 place-items-center rounded-xl hover:bg-noche/10"

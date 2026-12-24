@@ -3,6 +3,7 @@ import { findYerba, type CountryId, type MateId, type Preparation, type YerbaId 
 import type { Preset } from "@/domain/recipe";
 import {
   createSession,
+  servedSession,
   sessionReducer,
   startOver,
   VESSEL_ML,
@@ -12,8 +13,8 @@ import {
 import { AIM_RANGE, REST_TILT } from "./flow";
 import { handleHeld, isAllowed, isStopperReady } from "./held";
 import { CLOSED, turnStopper, type Stopper } from "./stopper";
-import { moveStraw, STRAW_OUT, strawFor, type Straw } from "./straw";
-import type { Held, HeldAction, Station, Subject, Target } from "./types";
+import { moveStraw, settledStraw, STRAW_OUT, strawFor, type Straw } from "./straw";
+import { isAtTable, type Held, type HeldAction, type Station, type Subject, type Target } from "./types";
 
 interface GameState {
   /** La escena terminó de cargar. */
@@ -86,6 +87,14 @@ function newTable(last: Session, preparation: Preparation, preset: Preset | null
   };
 }
 
+/** La mesa de un amigo: el mate armado y cebado como lo tomó. */
+function servedTable(preparation: Preparation, preset: Preset) {
+  const { temperature, shape, servingMl } = preset;
+  const liquid = Math.min(1, servingMl / VESSEL_ML[preparation]);
+  const session = servedSession(preparation, { temperature, shape, liquid });
+  return { session, stopper: CLOSED, straw: settledStraw(session.shape ?? "plana"), servingMl, preset };
+}
+
 export const useGame = create<GameState>()((set, get) => ({
   isReady: false,
   station: "mates",
@@ -107,9 +116,11 @@ export const useGame = create<GameState>()((set, get) => ({
   goTo: (place) => {
     const { station, countryId, session } = get();
     const { mateId, yerbaId } = { ...get(), ...place };
+    const preset = place.preset ?? null;
     const isNewTable =
-      place.station === "mesa" &&
-      (station !== "mesa" || mateId !== get().mateId || yerbaId !== get().yerbaId);
+      place.station !== undefined &&
+      isAtTable(place.station) &&
+      (station !== place.station || mateId !== get().mateId || yerbaId !== get().yerbaId);
     // Al volver de mirar una yerba, el estante sigue en el país donde estaba.
     const isBackAtShelf =
       place.station === "yerbas" &&
@@ -124,7 +135,10 @@ export const useGame = create<GameState>()((set, get) => ({
       pointed: place.station && place.station !== station ? null : get().pointed,
       held: null,
       flow: 0,
-      ...(isNewTable && newTable(session, preparation, place.preset ?? null)),
+      ...(isNewTable &&
+        (place.station === "invitacion" && preset
+          ? servedTable(preparation, preset)
+          : newTable(session, preparation, preset))),
     });
   },
 

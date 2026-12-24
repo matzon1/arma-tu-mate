@@ -19,6 +19,7 @@ import {
 } from "three";
 import { findYerba, resolveMateId, type YerbaId } from "@/domain/catalog";
 import { useGame } from "@/game/store";
+import { isAtTable } from "@/game/types";
 import { useRoutes } from "@/i18n/client";
 import { foldEnd, layOutMouth, mouthGeometry, packGeometry, spoutTip, type PackSize } from "../geometry/pack";
 import { anchors, PACK_SHELF, TABLE_Y, WORK } from "../layout";
@@ -76,7 +77,7 @@ export function Pack({ id }: { id: PackId }) {
   const corner = useRef<Mesh>(null);
   const mouth = useRef<Group>(null);
   const pose = useRef({ pour: 0, open: 0, sway: 0 });
-  const isInUse = useGame((s) => s.station === "mesa" && s.yerbaId === id);
+  const isInUse = useGame((s) => isAtTable(s.station) && s.yerbaId === id);
   const isFocused = useGame((s) => s.station === "yerba" && s.yerbaId === id);
   const canFill = useGame((s) => s.session.phase === "yerba" && s.session.yerba < 1);
   const grab = useGrab(isInUse && canFill ? "echarYerba" : null);

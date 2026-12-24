@@ -4,7 +4,7 @@ export const site: typeof es.site = {
   name: "Make your mate",
   description:
     "Choose your mate and your yerba, heat the water, shape the montañita and pour yourself a few mates in a home kitchen.",
-  loading: "Opening the kitchen",
+  loading: "Loading…",
   no3d: "The 3D kitchen couldn’t open. Turn on hardware acceleration in your browser and reload the page.",
   close: "Close",
   newTab: "(opens in a new tab)",

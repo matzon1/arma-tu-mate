@@ -3,8 +3,6 @@ import { presetFields, type Preset, type Recipe } from "@/domain/recipe";
 import type { Lang } from "@/i18n/lang";
 
 export const SHELF_PARAM = "pais";
-/** Quién convida, en el enlace de una invitación. */
-export const FROM_PARAM = "de";
 
 const query = (fields: Record<string, string>) => `?${new URLSearchParams(fields)}`;
 
@@ -18,7 +16,7 @@ export const routesFor = (lang: Lang) => ({
   yerba: (mateId: MateId, yerbaId: YerbaId) => `/${lang}/yerbas/${mateId}/${yerbaId}`,
   matear: (mateId: MateId, yerbaId: YerbaId, preset?: Preset) =>
     `/${lang}/matear/${mateId}/${yerbaId}${preset ? query(presetFields(preset)) : ""}`,
-  /** La invitación viaja entera en el enlace: no hay que registrarse ni guardar nada, y no vence. */
-  invitacion: ({ mateId, yerbaId, ...preset }: Recipe, from?: string) =>
-    `/${lang}/invitacion/${mateId}/${yerbaId}${query({ ...presetFields(preset), ...(from && { [FROM_PARAM]: from }) })}`,
+  /** La invitación viaja entera en el enlace: no se guarda nada y no vence. */
+  invitacion: ({ mateId, yerbaId, ...preset }: Recipe) =>
+    `/${lang}/invitacion/${mateId}/${yerbaId}${query(presetFields(preset))}`,
 });
