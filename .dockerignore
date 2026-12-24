@@ -4,7 +4,6 @@
 .git
 .github
 .env*
-datos
 blender
 deploy
 docs

@@ -18,7 +18,7 @@ header() { curl -s -o /dev/null -D - "${@:2}" "$site$1" | tr -d '\r'; }
 expect "Spanish home" 200 "$(status /es)"
 expect "English home" 200 "$(status /en)"
 expect "a table" 200 "$(status /es/matear/argentino/baldo)"
-expect "an invitation" 200 "$(status '/en/invitacion/argentino/baldo?ml=35&agua=70&forma=montanita')"
+expect "an invitation" "Baldo in a traditional Argentine mate" "$(curl -s "$site/en/invitacion/argentino/baldo?ml=35&agua=70&forma=montanita" | tr -d '\0' | grep -o 'Baldo in a traditional Argentine mate' | head -1)"
 expect "a missing file" 404 "$(status /nothing.txt)"
 expect "a visitor without a language" "location: /en" "$(header / -H 'Accept-Language: en-US')"
 expect "a 3D model" "model/gltf-binary" "$(header /models/termo.glb)"
@@ -28,6 +28,4 @@ expect "no framework name" 0 "$(header /es | grep -ci '^x-powered-by' || true)"
 
 in_container() { docker compose --project-directory . exec -T mate "$@"; }
 expect "not root" "node" "$(in_container whoami)"
-expect "the volume can be written" "yes" "$(in_container sh -c 'touch /data/test && rm /data/test && echo yes')"
-expect "the rest cannot" "no" "$(in_container sh -c 'touch /app/test 2>/dev/null && echo yes || echo no')"
-expect "no development data in the image" "no" "$(in_container sh -c 'test -e /app/datos && echo yes || echo no')"
+expect "read-only files" "no" "$(in_container sh -c 'touch /app/test 2>/dev/null && echo yes || echo no')"

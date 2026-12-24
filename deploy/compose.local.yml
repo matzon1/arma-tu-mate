@@ -1,5 +1,9 @@
-# Added on top of compose.mate.yml to try the production image on this machine.
+# Added on top of compose.mate.yml to build the image from this folder and try it here.
 services:
   mate:
+    build:
+      context: .
+      args:
+        SITE_URL: ${MATE_SITE_URL:-https://matecito.matiassauan.com}
     ports:
       - "127.0.0.1:3000:3000"

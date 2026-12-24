@@ -26,12 +26,17 @@ jobs:
       - run: npm test
 
   # The production image, started with the same limits as on the server.
+  # Only an image that passed every check is published, and only from main.
   image:
+    needs: checks
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
     env:
-      MATE_SITE_URL: http://localhost:3000
       COMPOSE_FILE: deploy/compose.mate.yml:deploy/compose.local.yml
       COMPOSE_PROJECT_NAME: mate
+      IMAGE: ghcr.io/matzon1/arma-tu-mate
     steps:
       - uses: actions/checkout@v7
 
@@ -41,9 +46,19 @@ jobs:
       - name: Start and wait until healthy
         run: docker compose --project-directory . up -d --wait --wait-timeout 60
 
-      - name: Check pages, files, headers and storage
+      - name: Check pages, files and headers
         run: deploy/smoke-test.sh http://localhost:3000
 
       - name: Logs
         if: failure()
         run: docker compose --project-directory . logs
+
+      - name: Publish
+        if: github.event_name == 'push'
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker tag "$IMAGE:latest" "$IMAGE:${GITHUB_SHA::7}"
+          docker push "$IMAGE:${GITHUB_SHA::7}"
+          docker push "$IMAGE:latest"

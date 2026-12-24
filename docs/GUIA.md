@@ -10,7 +10,7 @@ Hecho con Next.js (App Router), React, TypeScript, Tailwind CSS y three.js (Reac
 ```bash
 npm install
 npm run dev        # http://localhost:3000
-npm test           # reglas del juego, catálogo, sonidos, charco, textos, cuentas e invitaciones
+npm test           # reglas del juego, catálogo, sonidos, charco, textos e invitaciones
 npm run typecheck
 npm run lint
 npm run build
@@ -30,32 +30,21 @@ npm run build
 - **Arrastrar para el costado** corre el chorro: si no cae en el mate, moja la mesa.
 - **Si te pasás de agua** el mate rebalsa y la yerba se lava. Con la yerba lavada o con mucha agua en la mesa, "¡Fallaste!" y se vuelve a intentar.
 - **El tereré** se mira de cerca como los otros mates, vaso y bombilla, y de ahí se pasa a la jarra. En el estante de yerbas, "Paraguay" va directo a cebar. Se muestra armado, con yerba, hielo, menta y la rodaja de naranja. La yerba se pone naranja recién al servir el jugo.
-- **Compartir** se ofrece con un avisito al terminar el primer mate: copia un enlace (en el celular, abre el menú de compartir) sin registrarse. Quien lo abre prueba lo mismo, con el agua, la montañita y la cantidad ya elegidas. El aviso se va al cebar de nuevo; si alguien lo cierra, no vuelve en toda la visita, y queda el botón "Compartir".
+- **Compartir** se ofrece con un avisito al terminar el primer mate: copia un enlace (en el celular, abre el menú de compartir). Quien lo abre ve ese mate servido en la mesa, con su yerba al lado, y puede probar lo mismo con el agua, la montañita y la cantidad ya elegidas. El aviso se va al cebar de nuevo; si alguien lo cierra, no vuelve en toda la visita, y queda el botón "Compartir", que copia el enlace de una.
 - **La música** arranca con el primer toque, bajita, y baja más mientras se ceba o se toma. Tiene su botón, aparte del de sonido.
 - La pava, el paquete y el mate también se tocan. Cada acción tiene además su botón, así que se puede jugar con teclado.
 
 ## Idiomas
 
-Cada pantalla está en `/es` y en `/en`. Quien entra sin idioma en la dirección va al último que eligió o al de su navegador (`src/proxy.ts`). Se cambia desde el inicio y desde una invitación.
+Cada pantalla está en `/es` y en `/en`. Quien entra sin idioma en la dirección va al último que eligió o al de su navegador (`src/proxy.ts`). Se cambia con el botón EN/ES, arriba a la derecha.
 
 Los textos están en `src/i18n/es` y `src/i18n/en`, con la misma forma: si falta uno, no compila, y los tests avisan si algo quedó sin traducir. Para sumar un idioma: su carpeta, y su código en `src/i18n/lang.ts`.
 
-## Compartir, cuentas y mails
+## Compartir
 
-El enlace lleva la receta entera en la dirección (`/es/invitacion/argentino/baldo?ml=40&agua=70&forma=montanita&de=Ana`): no se guarda nada y no vence.
+El enlace lleva la receta entera en la dirección (`/es/invitacion/argentino/baldo?ml=40&agua=70&forma=montanita`): no se guarda nada y no vence. El sitio no tiene cuentas ni base de datos.
 
-La cuenta solo hace falta para mandar mails desde el sitio. Para entrar alcanza con el mail: llega un código de seis números, sin contraseña. Se guardan solo el nombre y el mail en una base SQLite (`datos/mate.db`); los códigos y las sesiones, como huella. Del amigo que recibe la invitación no queda la dirección.
-
-En desarrollo no hace falta configurar nada: el código aparece en pantalla y los mails quedan en `datos/correo`. Para que salgan de verdad, copiá `.env.example` como `.env.local` y completá:
-
-| Variable | Qué es |
-| --- | --- |
-| `SMTP_URL` | Cuenta de correo que manda: `smtps://usuario:clave@servidor:465` |
-| `MAIL_FROM` | Remitente: `"Armá tu mate <mate@ejemplo.com>"` |
-| `SITE_URL` | Dirección pública del sitio, para los enlaces de los mails y la foto que aparece al pegar un enlace en un chat. En producción es obligatoria, también al compilar |
-| `DATA_DIR` | Carpeta de la base. En un contenedor tiene que ser un volumen, o las cuentas se pierden en cada actualización |
-
-Necesita un servidor Node 24 o más nuevo (usa `node:sqlite`): no sirve como sitio estático.
+La única variable es `SITE_URL`, la dirección pública, que hace falta al compilar para la foto que aparece al pegar un enlace en un chat. En el `Dockerfile` ya está puesta.
 
 ## Estructura
 
@@ -68,7 +57,6 @@ src/
     catalog/    Mates, yerbas, temperaturas y combinaciones válidas
     recipe/     Una elección completa: cómo viaja en la URL
     session/    Máquina de estados del cebado (reducer, selectores, constantes)
-  server/       Base de datos, cuentas, límites y mails
   game/         Estado vivo del juego (store.ts)
     held.ts     Qué hace en cada instante lo que se tiene en la mano
     flow.ts     Tiempos, inclinación y caudales
@@ -85,7 +73,7 @@ src/
     strawPose.ts  Recorrido de la bombilla: mesa, mano y mate
     camera/     Encuadre de cada paso
     geometry/   Formas; materials/ vidrio y texturas; layout.ts posiciones en metros
-  features/     Paneles de cada pantalla, con sus acciones de servidor (cuenta, compartir)
+  features/     Paneles de cada pantalla
   components/   Controles de interfaz
   lib/          Reproductor de audio, música, rutas y enlaces
 ```
