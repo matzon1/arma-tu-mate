@@ -1,0 +1,5 @@
+# Added on top of compose.mate.yml to try the production image on this machine.
+services:
+  mate:
+    ports:
+      - "127.0.0.1:3000:3000"

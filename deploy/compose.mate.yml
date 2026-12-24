@@ -1,0 +1,29 @@
+# The game's service, to add to the server's docker-compose.override.yml.
+# It publishes no ports: only Caddy (80/443) is reachable from the internet.
+services:
+  mate:
+    build:
+      # Next to the compose project: ~/arma-tu-mate, seen from ~/FitManager.
+      context: ../arma-tu-mate
+      args:
+        SITE_URL: ${MATE_SITE_URL:-https://mate.matiassauan.com}
+    environment:
+      # Optional. Without them, invitations by email stay off and the rest works the same.
+      SMTP_URL: ${MATE_SMTP_URL:-}
+      MAIL_FROM: ${MATE_MAIL_FROM:-}
+    volumes:
+      - mate-data:/data
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /app/.next/cache
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    pids_limit: 128
+
+volumes:
+  mate-data:

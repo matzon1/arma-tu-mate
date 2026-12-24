@@ -1,0 +1,13 @@
+# Only the build inputs go into the image.
+**/node_modules
+.next
+.git
+.github
+.env*
+datos
+blender
+deploy
+docs
+*.md
+*.tsbuildinfo
+next-env.d.ts

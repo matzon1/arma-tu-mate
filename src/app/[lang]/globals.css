@@ -1,0 +1,156 @@
+@import "tailwindcss";
+
+@theme {
+  --color-noche: #1d120c;
+  --color-crema: #fdf1dc;
+  /* Solo para avisar que algo está por salir mal. */
+  --color-brasa: #ff9a6b;
+
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+}
+
+/* Celular acostado: no hay alto para poner los controles abajo. */
+@custom-variant short (@media (orientation: landscape) and (max-height: 500px));
+
+@layer base {
+  html,
+  body {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  html {
+    background: var(--color-noche);
+  }
+
+  body {
+    font-family: var(--font-sans);
+    letter-spacing: -0.011em;
+    color: var(--color-crema);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1 {
+    font-weight: 750;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+
+  h2 {
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  canvas {
+    /* Arrastrar el termo no tiene que desplazar la página. */
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  /* Un mate de cerca se gira arrastrando. */
+  body:has([data-girar]) canvas {
+    cursor: grab;
+
+    &:active {
+      cursor: grabbing;
+    }
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-crema);
+    outline-offset: 2px;
+  }
+
+  /* La misma silueta que llevan los objetos de la escena al pasarles el mouse. */
+  [data-pointed] {
+    outline: 2px solid var(--color-crema);
+    outline-offset: 2px;
+  }
+
+  @media (hover: hover) {
+    :is(a[href], button:enabled, label:has(input[type="radio"]:enabled)):hover {
+      outline: 2px solid var(--color-crema);
+      outline-offset: 2px;
+    }
+  }
+}
+
+@layer components {
+  /* Oscurece arriba para que se lea el texto sobre la escena. */
+  .velo {
+    background: linear-gradient(rgb(29 18 12 / 0.55), transparent 22%);
+  }
+
+  /* Y si justo atrás queda algo claro, el paquete o el plato, una sombra suave lo despega. */
+  .sobre-escena {
+    text-shadow: 0 0 0.5rem rgb(29 18 12 / 0.75), 0 1px 0.2rem rgb(29 18 12 / 0.7);
+  }
+
+  /* El aviso para compartir: sube, y el matecito saluda dos veces. */
+  .aviso {
+    animation: asoma 0.55s cubic-bezier(0.2, 1.35, 0.4, 1) 0.5s backwards;
+  }
+
+  /* Sobre el fondo claro del aviso, la silueta va oscura. */
+  .aviso button {
+    outline-color: var(--color-noche) !important;
+  }
+
+  .saludo {
+    transform-origin: 45% 95%;
+    animation: saluda 0.9s ease-in-out 1s 2;
+  }
+
+  .vaporcito {
+    animation: humea 3s ease-in-out 1s infinite;
+  }
+
+  .hint {
+    padding: 0.35rem 0.75rem;
+    border-radius: 0.6rem;
+    background: rgb(29 18 12 / 0.75);
+    font-size: 1rem;
+    white-space: nowrap;
+  }
+}
+
+@keyframes asoma {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem) scale(0.94);
+  }
+}
+
+@keyframes saluda {
+  25% {
+    transform: rotate(-9deg);
+  }
+
+  70% {
+    transform: rotate(8deg);
+  }
+}
+
+@keyframes humea {
+  50% {
+    opacity: 0.35;
+    transform: translateY(-1px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 1ms !important;
+    animation: none !important;
+  }
+}

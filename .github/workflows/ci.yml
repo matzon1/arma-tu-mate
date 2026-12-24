@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+
+  # The production image, started with the same limits as on the server.
+  image:
+    runs-on: ubuntu-latest
+    env:
+      MATE_SITE_URL: http://localhost:3000
+      COMPOSE_FILE: deploy/compose.mate.yml:deploy/compose.local.yml
+      COMPOSE_PROJECT_NAME: mate
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build
+        run: docker compose --project-directory . build
+
+      - name: Start and wait until healthy
+        run: docker compose --project-directory . up -d --wait --wait-timeout 60
+
+      - name: Check pages, files, headers and storage
+        run: deploy/smoke-test.sh http://localhost:3000
+
+      - name: Logs
+        if: failure()
+        run: docker compose --project-directory . logs
